@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Cooks Underground — One-Tap Menu Drop</title>
+<style>
+  :root{
+    --bg:#0e0d0b; --panel:#171511; --panel2:#1f1c16; --ink:#f6efe2; --muted:#a59a86;
+    --line:#2c281f; --gold:#f2b134; --gold2:#e08b1e; --green:#3ec46d; --red:#e2493b;
+    --ig:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{background:
+      radial-gradient(1200px 500px at 50% -10%,rgba(242,177,52,.10),transparent 60%),
+      var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);display:flex;flex-direction:column;align-items:center;
+    padding:26px 16px 60px;gap:8px}
+  .brand{font-weight:800;letter-spacing:.22em;font-size:13px;color:var(--gold);text-transform:uppercase}
+  .marquee{font-size:11px;letter-spacing:.34em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+  h1{font-size:21px;font-weight:800;margin:2px 0 2px;text-align:center;line-height:1.25}
+  h1 em{color:var(--gold);font-style:normal}
+  .sub{font-size:13px;color:var(--muted);text-align:center;max-width:430px;margin:0 0 14px;line-height:1.5}
+
+  .phone{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);
+    border-radius:30px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55);position:relative}
+  .nub{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:96px;height:6px;
+    border-radius:99px;background:#000;opacity:.6;z-index:5}
+  .top{padding:26px 18px 14px;background:linear-gradient(180deg,#1c1812,transparent)}
+  .toprow{display:flex;align-items:center;gap:10px}
+  .logo{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--gold),var(--gold2));color:#1a1206;font-weight:900;font-size:18px;
+    box-shadow:0 4px 14px rgba(242,177,52,.35)}
+  .toprow b{font-size:15px;display:block;line-height:1.15}
+  .toprow small{font-size:11px;color:var(--muted)}
+  .console{padding:6px 18px 20px}
+  .label{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:16px 2px 7px}
+
+  .feature{background:linear-gradient(160deg,#241f16,#16130e);border:1px solid var(--line);
+    border-radius:18px;padding:15px 15px 16px;position:relative;overflow:hidden}
+  .feature:before{content:"NOW SHOWING";position:absolute;top:11px;right:-30px;transform:rotate(38deg);
+    background:var(--red);color:#fff;font-size:8.5px;font-weight:800;letter-spacing:.14em;padding:3px 34px}
+  .ftag{font-size:10px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;font-weight:700}
+  .fname{font-size:22px;font-weight:800;margin:3px 0 2px;letter-spacing:.01em}
+  .fdesc{font-size:12.5px;color:var(--muted);line-height:1.5}
+  .fprice{display:inline-block;margin-top:9px;font-weight:800;color:var(--ink);font-size:14px;
+    background:#000;border:1px solid var(--line);padding:4px 11px;border-radius:9px}
+  .editrow{display:flex;gap:7px;margin-top:12px}
+  .editrow .pill{font-size:11px;color:var(--muted);border:1px dashed #3a3527;border-radius:8px;
+    padding:5px 9px;background:rgba(0,0,0,.25)}
+
+  .chan{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid var(--line);
+    border-radius:13px;margin-bottom:8px;background:var(--panel2);transition:.35s}
+  .chan .ci{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:15px}
+  .ig{background:var(--ig)} .fb{background:#1877f2} .web{background:#2b2b2b;border:1px solid #444}
+  .sms{background:var(--green)} .em{background:#d44638}
+  .chan .cn{flex:1;min-width:0}
+  .chan .cn b{font-size:13.5px;display:block;line-height:1.2}
+  .chan .cn small{font-size:11px;color:var(--muted)}
+  .stat{font-size:11px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .chan.sending{border-color:var(--gold);box-shadow:0 0 0 1px rgba(242,177,52,.25) inset}
+  .chan.done{border-color:rgba(62,196,109,.45)}
+  .chan.done .stat{color:var(--green)}
+  .spin{width:13px;height:13px;border-radius:50%;border:2px solid rgba(242,177,52,.25);
+    border-top-color:var(--gold);animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .cta{width:100%;border:0;border-radius:15px;padding:16px;font-family:inherit;font-size:16px;font-weight:800;
+    color:#1a1206;background:linear-gradient(145deg,var(--gold),var(--gold2));cursor:pointer;margin-top:6px;
+    box-shadow:0 10px 26px rgba(242,177,52,.30);letter-spacing:.01em;transition:.15s}
+  .cta:active{transform:translateY(1px)}
+  .cta:disabled{opacity:.55;cursor:default;box-shadow:none}
+
+  .result{margin-top:14px;border:1px solid rgba(62,196,109,.4);background:rgba(62,196,109,.08);
+    border-radius:14px;padding:14px;display:none}
+  .result.show{display:block;animation:pop .4s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .result .big{font-size:15px;font-weight:800;color:var(--green);margin-bottom:2px}
+  .result .reach{font-size:13px;color:var(--ink);line-height:1.5}
+  .result .reach b{color:var(--gold)}
+
+  .preview{margin-top:13px;display:none}
+  .preview.show{display:block;animation:pop .5s ease .15s both}
+  .pv-h{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 2px 8px}
+  .text-bubble{background:#222b22;border:1px solid #314a31;border-radius:16px;border-bottom-left-radius:5px;
+    padding:11px 13px;font-size:13.5px;line-height:1.45;max-width:88%}
+  .text-from{font-size:11px;color:var(--muted);margin:0 4px 4px}
+  .igcard{margin-top:11px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
+  .igcard .igtop{display:flex;align-items:center;gap:8px;padding:8px 10px}
+  .igcard .igav{width:24px;height:24px;border-radius:50%;background:var(--ig)}
+  .igcard .igtop b{font-size:12px}
+  .igimg{height:118px;background:
+      radial-gradient(120px 80px at 70% 30%,rgba(242,177,52,.45),transparent),
+      linear-gradient(160deg,#3a2c12,#140f08);display:grid;place-items:center;position:relative}
+  .igimg .em2{font-size:46px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+  .igimg .ns{position:absolute;bottom:8px;left:10px;font-size:9px;letter-spacing:.24em;color:var(--gold);font-weight:800}
+  .igcap{padding:8px 10px;font-size:12px;line-height:1.45}
+  .igcap b{font-weight:700}
+
+  .reset{display:none;margin:14px auto 0;font-size:13px;padding:9px 16px;border-radius:11px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-family:inherit}
+
+  .ba{max-width:400px;width:100%;display:flex;gap:10px;margin-top:16px}
+  .ba .card{flex:1;border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--panel)}
+  .ba .t{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .ba .v{font-size:19px;font-weight:800;line-height:1.1}
+  .ba .before .v{color:var(--red)} .ba .after .v{color:var(--green)}
+  .ba .d{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+
+  .foot{max-width:400px;width:100%;text-align:center;font-size:11px;color:#6f6657;margin-top:22px;line-height:1.6}
+  .foot b{color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="brand">Cooks Underground</div>
+  <div class="marquee">★ Now Showing ★</div>
+  <h1>One tap. <em>Every channel.</em></h1>
+  <p class="sub">Set this week's feature once — it posts to Instagram, Facebook &amp; your site, then
+    texts and emails the regulars who asked to be notified. The work that used to eat your morning.</p>
+
+  <div class="phone">
+    <span class="nub"></span>
+    <div class="top">
+      <div class="toprow">
+        <span class="logo">CU</span>
+        <span>
+          <b>Menu Drop Console</b>
+          <small>cooksunderground &middot; you're in control</small>
+        </span>
+      </div>
+    </div>
+
+    <div class="console">
+      <div class="label">This week's feature</div>
+      <div class="feature">
+        <div class="ftag">★ The Feature Presentation</div>
+        <div class="fname">The Big Kahuna</div>
+        <div class="fdesc">Smashed beef, garlic aioli, grilled pineapple &amp; house teriyaki on milk bread baked this morning. Back by demand.</div>
+        <span class="fprice">$13.50</span>
+        <div class="editrow">
+          <span class="pill">✎ Edit name</span>
+          <span class="pill">✎ Photo</span>
+          <span class="pill">✎ Price</span>
+        </div>
+      </div>
+
+      <div class="label">Goes out to</div>
+      <div id="channels">
+        <div class="chan" data-k="ig"><span class="ci ig">📸</span><span class="cn"><b>Instagram</b><small>@cooksunderground · 2,973 followers</small></span><span class="stat">Ready</span></div>
+        <div class="chan" data-k="fb"><span class="ci fb">f</span><span class="cn"><b>Facebook</b><small>Page post + story</small></span><span class="stat">Ready</span></div>
+        <div class="chan" data-k="web"><span class="ci web">🌐</span><span class="cn"><b>Website banner</b><small>cooksunderground.com — "Now Showing"</small></span><span class="stat">Ready</span></div>
+        <div class="chan" data-k="sms"><span class="ci sms">💬</span><span class="cn"><b>Text the regulars</b><small>312 opted-in numbers</small></span><span class="stat">Ready</span></div>
+        <div class="chan" data-k="em"><span class="ci em">✉</span><span class="cn"><b>Email list</b><small>840 subscribers</small></span><span class="stat">Ready</span></div>
+      </div>
+
+      <button class="cta" id="go">🎬 Drop it everywhere</button>
+
+      <div class="result" id="result">
+        <div class="big">✓ Dropped in 9 seconds</div>
+        <div class="reach">One tap reached <b>4,125 people</b> across 5 channels — and texted the
+          <b>312 regulars</b> who asked to know first. No copy-pasting. No app-hopping.</div>
+      </div>
+
+      <div class="preview" id="preview">
+        <div class="pv-h">What a regular got, instantly</div>
+        <div class="text-from">Cooks Underground · text</div>
+        <div class="text-bubble">🍔 <b>Now Showing: The Big Kahuna is back</b> — garlic aioli + grilled pineapple, $13.50.
+          We're slinging 11–9 today. Order ahead 👉 cooksunderground.com<br><br>Reply STOP to opt out.</div>
+
+        <div class="igcard">
+          <div class="igtop"><span class="igav"></span><b>cooksunderground</b></div>
+          <div class="igimg"><span class="em2">🍔</span><span class="ns">★ NOW SHOWING ★</span></div>
+          <div class="igcap"><b>cooksunderground</b> The Big Kahuna returns 🌺 garlic aioli, grilled pineapple, milk bread baked this AM. Open 11–9 #cachevalley #loganutah</div>
+        </div>
+      </div>
+
+      <button class="reset" id="reset">↺ Run it again</button>
+    </div>
+  </div>
+
+  <div class="ba">
+    <div class="card before">
+      <div class="t">Before</div>
+      <div class="v">~45 min</div>
+      <div class="d">Re-typing the drop into IG, then Facebook, then the website — and the regulars never hear at all.</div>
+    </div>
+    <div class="card after">
+      <div class="t">After</div>
+      <div class="v">9 sec</div>
+      <div class="d">One tap. Every channel. Plus a list of regulars you actually own — not rented from Instagram.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Working demo of the concept — sample numbers. Built for <b>Cooks Underground</b> by Alex Hesterly.<br>
+    The real version plugs into your own Instagram, site &amp; texting list.
+  </div>
+
+<script>
+(function(){
+  var order=['ig','fb','web','sms','em'];
+  var sending={ig:'Posting…',fb:'Posting…',web:'Updating…',sms:'Texting 312…',em:'Emailing 840…'};
+  var done={ig:'Posted',fb:'Posted',web:'Live',sms:'Sent',em:'Sent'};
+  var go=document.getElementById('go'), reset=document.getElementById('reset');
+  var result=document.getElementById('result'), preview=document.getElementById('preview');
+  var chans={};
+  document.querySelectorAll('.chan').forEach(function(c){chans[c.dataset.k]=c;});
+  function statOf(c){return c.querySelector('.stat');}
+  function clear(){
+    order.forEach(function(k){var c=chans[k];c.className='chan';statOf(c).textContent='Ready';statOf(c).style.color='';});
+    result.classList.remove('show');preview.classList.remove('show');
+    reset.style.display='none';go.disabled=false;go.textContent='🎬 Drop it everywhere';
+  }
+  function run(){
+    go.disabled=true;go.textContent='Dropping…';
+    var i=0;
+    (function step(){
+      if(i>=order.length){
+        result.classList.add('show');preview.classList.add('show');
+        reset.style.display='block';return;
+      }
+      var k=order[i], c=chans[k], s=statOf(c);
+      c.classList.add('sending');
+      s.innerHTML='<span class="spin"></span>'+sending[k];
+      setTimeout(function(){
+        c.classList.remove('sending');c.classList.add('done');
+        s.innerHTML='✓ '+done[k];
+        i++;step();
+      },620);
+    })();
+  }
+  go.addEventListener('click',function(){if(!go.disabled)run();});
+  reset.addEventListener('click',clear);
+})();
+</script>
+</body>
+</html>
